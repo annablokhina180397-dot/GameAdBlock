@@ -1,6 +1,6 @@
 name: Build GameAdBlock
 
-on:
+"on":
 workflow_dispatch:
 push:
 
