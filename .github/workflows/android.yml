@@ -3,9 +3,6 @@ name: Build GameAdBlock
 on:
   workflow_dispatch:
   push:
-    paths:
-      - '*.zip'
-      - '.github/workflows/**'
 
 jobs:
   build:
@@ -32,17 +29,15 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Add dependency
-        working-directory: extracted/GameAdBlock
+      - name: Install Android SDK
         run: |
-          printf '\ndependencies { implementation "androidx.core:core-ktx:1.15.0" }\n' >> app/build.gradle
+          yes | sdkmanager --licenses
+          sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Build APK
         working-directory: extracted/GameAdBlock
-        run: gradle assembleDebug
+        run: |
+          gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
