@@ -1,52 +1,52 @@
 name: Build GameAdBlock
 
-"on":
-workflow_dispatch:
-push:
+on:
+  workflow_dispatch:
+  push:
 
 jobs:
-build:
-runs-on: ubuntu-latest
+  build:
+    runs-on: ubuntu-latest
 
-steps:
-  - name: Checkout
-    uses: actions/checkout@v4
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
 
-  - name: Extract project
-    run: |
-      mkdir extracted
-      ZIP=$(find . -maxdepth 1 -name '*.zip' | head -1)
-      unzip "$ZIP" -d extracted
+      - name: Extract project
+        run: |
+          mkdir extracted
+          ZIP=$(find . -maxdepth 1 -name '*.zip' | head -1)
+          unzip "$ZIP" -d extracted
 
-  - name: Setup Java
-    uses: actions/setup-java@v5
-    with:
-      distribution: temurin
-      java-version: '17'
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
 
-  - name: Setup Gradle
-    uses: gradle/actions/setup-gradle@v4
-    with:
-      gradle-version: '8.9'
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
 
-  - name: Install Android SDK
-    run: |
-      SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-      yes | "$SDKMANAGER" --licenses || true
-      "$SDKMANAGER" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+      - name: Install Android SDK
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses || true
+          "$SDKMANAGER" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
-  - name: Add dependency
-    working-directory: extracted/GameAdBlock
-    run: |
-      printf '\ndependencies { implementation "androidx.core:core-ktx:1.15.0" }\n' >> app/build.gradle
+      - name: Add dependency
+        working-directory: extracted/GameAdBlock
+        run: |
+          printf '\ndependencies { implementation "androidx.core:core-ktx:1.15.0" }\n' >> app/build.gradle
 
-  - name: Build APK
-    working-directory: extracted/GameAdBlock
-    run: |
-      gradle assembleDebug
+      - name: Build APK
+        working-directory: extracted/GameAdBlock
+        run: |
+          gradle assembleDebug
 
-  - name: Upload APK
-    uses: actions/upload-artifact@v4
-    with:
-      name: GameAdBlock-APK
-      path: extracted/GameAdBlock/app/build/outputs/apk/debug/*.apk
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: GameAdBlock-APK
+          path: extracted/GameAdBlock/app/build/outputs/apk/debug/*.apk
